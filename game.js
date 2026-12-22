@@ -133,7 +133,11 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   let popT, banT, factT, sayT;
   function replay(el) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
   function pop(s) { const e = $('pop'); e.textContent = s; replay(e); clearTimeout(popT); popT = setTimeout(() => e.textContent = '', 900); }
-  function banner(a, b, ms = 2200) { $('say').hidden = true; const e = $('banner'); e.firstElementChild.textContent = a; e.lastElementChild.textContent = b; e.hidden = false; replay(e); clearTimeout(banT); banT = setTimeout(() => e.hidden = true, ms); }
+  /* Keyboard hints show on computers, or once someone presses a game key. A touch switches them off again. */
+  const setKeys = on => document.body.classList.toggle('keys', on), usingKeys = () => document.body.classList.contains('keys');
+  setKeys(matchMedia('(hover: hover) and (pointer: fine)').matches && !/iPad|iPhone|iPod|Android/.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+  const KEYTIPS = { 'Swipe to steer. Tap Shoot!': 'Arrow keys steer. Space shoots!', 'Swipe down to turbo smash': 'Press \u2193 to turbo smash', 'Swipe up to jump': 'Press \u2191 to jump', 'Hold down the button': 'Hold down Space' };
+  function banner(a, b, ms = 2200) { if (usingKeys()) b = KEYTIPS[b] || b; $('say').hidden = true; const e = $('banner'); e.firstElementChild.textContent = a; e.lastElementChild.textContent = b; e.hidden = false; replay(e); clearTimeout(banT); banT = setTimeout(() => e.hidden = true, ms); }
   function say(s, ms = 2200) { $('say').firstChild.data = s; $('say').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => $('say').hidden = true, ms); }
 
   /* ---------- spawning ---------- */
@@ -454,7 +458,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   }
   const blinkOn = () => (G.clock * 10 | 0) % 2;
   const zs = [...$('zones').children]; const txt = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
-  function hud() {
+  function hud() { $('guide').hidden = !(G.mode === 'run' && G.t < 7);
     const left = Math.max(0, Math.ceil(TOTAL - G.t)); txt('clock', (left / 60 | 0) + ':' + String(left % 60).padStart(2, '0')); txt('score', Math.round(G.score).toLocaleString()); const m = mult(); txt('mult', m > 1 ? 'x' + m : '');
     zs.forEach((e, i) => e.style.setProperty('--w', clamp((G.t - i * RULES.zone) / (i < 4 ? RULES.zone : RULES.boss) * 100, 0, 100) + '%'));
     $('ghost').style.setProperty('--p', (G.ghost > 0 ? G.ghost / RULES.ghostTime : G.ghostCh / RULES.ghostWait) * 100 + '%'); $('ghost').classList.toggle('rdy', G.ghostCh >= RULES.ghostWait);
@@ -502,9 +506,20 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   });
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => pid = null);
   document.addEventListener('touchmove', e => { if (!e.target.closest('.cover')) e.preventDefault(); }, { passive: false });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setKeys(false); }, true);
+  /* a mouse click must not leave a button focused, or Space and Enter would press it again */
+  addEventListener('click', e => { if (e.detail > 0) e.target.closest('button')?.blur(); });
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase(), f = { arrowleft: () => move(-1), a: () => move(-1), arrowright: () => move(1), d: () => move(1), arrowup: jump, w: jump, arrowdown: dash, s: dash, ' ': () => { G.hold = true; fire(); }, g: ghost, p: () => pause(!paused), escape: () => pause(!paused) }[k];
-    if (!f || e.repeat || (G.mode !== 'run' && G.mode !== 'party')) return; e.preventDefault(); f();
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase(), open = id => !$(id).hidden;
+    if (k === 'enter') {
+      if (e.repeat || document.activeElement?.tagName === 'BUTTON') return;
+      const b = open('how') ? 'howx' : open('addhome') ? 'addok' : open('garage') ? null : open('paused') ? 'resume' : open('end') ? 'again' : open('home') ? 'play' : null;
+      if (b) { e.preventDefault(); setKeys(true); $(b).click(); } return;
+    }
+    if (open('how')) return;
+    const f = { arrowleft: () => move(-1), a: () => move(-1), arrowright: () => move(1), d: () => move(1), arrowup: jump, w: jump, arrowdown: dash, s: dash, ' ': () => { G.hold = true; fire(); }, g: ghost, p: () => pause(!paused), escape: () => pause(!paused) }[k];
+    if (!f || e.repeat || (G.mode !== 'run' && G.mode !== 'party')) return; e.preventDefault(); setKeys(true); f();
   });
 
   /* ---------- how to play: pictures are snapshots of the real game models ---------- */
