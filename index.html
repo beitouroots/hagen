@@ -8,6 +8,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3fa9f5">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="City Blaster">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -50,9 +52,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .go:active,.pick button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(20,38,74,.4)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,420px);margin-top:15px}.row button{flex:1;min-height:50px;padding:0 10px;border-radius:13px;background:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 4px 0 rgba(20,38,74,.35)}
 .wal{display:inline-flex;align-items:center;gap:4px}.wal svg{width:22px;height:22px}.wal b{font-weight:400}
+#full{position:absolute;top:calc(14px + var(--st));right:14px;min-width:48px;min-height:48px;padding:0 11px;border-radius:14px;background:#fff;font-size:19px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 0 rgba(20,38,74,.35)}#full svg{width:26px;height:26px}#full span{display:none}@media(min-width:700px){#full{padding:0 16px}#full span{display:block}}
 #best{margin-top:10px;color:#fff;font-size:17px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
 </style>
 <section id="home" class="scr">
+  <button id="full" class="fsb" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="fst">Full screen</span></button>
   <h1>Hagen<small>City Blaster</small></h1>
   <div id="best">Best score: 0</div>
   <div class="gap"></div>
@@ -132,7 +136,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cards div{border-radius:11px;background:#fff1c2;padding:8px 11px;font-size:15px;line-height:1.3}
 #cards b{display:block}#cards .no{background:#eef1f6;color:#5d6c89}
 </style>
-<section id="paused" class="scr cover" hidden><div class="sheet"><h2>Paused</h2><button id="resume" class="go">Keep going</button><button id="howp" class="go alt">How to play</button><button id="sound" class="go alt">Sound: on</button><button id="quit" class="go alt">Quit</button></div></section>
+<section id="paused" class="scr cover" hidden><div class="sheet"><h2>Paused</h2><button id="resume" class="go">Keep going</button><button id="fullp" class="go alt fsb fst" hidden>Full screen</button><button id="howp" class="go alt">How to play</button><button id="sound" class="go alt">Sound: on</button><button id="quit" class="go alt">Quit</button></div></section>
+<style>#addhome ol{list-style:none;margin:16px 0 4px;padding:0;display:grid;gap:9px;text-align:left;font-size:19px;line-height:1.3}#addhome li{display:flex;align-items:center;gap:12px;background:#eef3fb;border-radius:13px;padding:11px 13px}#addhome li>b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}#addhome li svg{width:26px;height:26px;vertical-align:-6px}#addhome p{margin:12px 0 0;font-size:16px}</style>
+<section id="addhome" class="scr cover" hidden><div class="sheet"><h2>Full screen</h2><ol><li><b>1</b><span>Tap Share <svg viewBox="0 0 24 24" aria-label="Share icon"><path d="M8 9H5v12h14V9h-3M12 15V3M8 6.500 12 2.500l4 4" fill="none" stroke="#1d6fe8" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg> in your browser</span></li><li><b>2</b><span>Tap Add to Home Screen, then Add</span></li><li><b>3</b><span>Open City Blaster from your Home Screen</span></li></ol><p>Your coins and gear come with you.</p><button id="addok" class="go">Got it</button></div></section>
 <section id="end" class="scr cover" hidden><div class="sheet"><h2 id="endt">City saved!</h2><div id="final" class="big">0</div><div id="rec"></div><div id="stats"></div><div id="earn"></div><button id="again" class="go" style="margin:0 0 14px">Play again</button><div class="two" style="margin-bottom:16px"><button id="howe" class="go alt">How to play</button><button id="gare" class="go alt">Garage</button></div><div id="cards"></div><button id="tohome" class="go alt">Home</button></div></section>
 
 <style>
@@ -177,13 +183,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <button id="howx" class="go">Got it</button>
 </div></section>
 
-<script src="three.min.js?v=4"></script>
-<script src="models.js?v=4"></script>
-<script src="austin.js?v=4"></script>
-<script src="twinfalls.js?v=4"></script>
-<script src="chicago.js?v=4"></script>
-<script src="cities.js?v=4"></script>
-<script src="sound.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="three.min.js?v=5"></script>
+<script src="models.js?v=5"></script>
+<script src="austin.js?v=5"></script>
+<script src="twinfalls.js?v=5"></script>
+<script src="chicago.js?v=5"></script>
+<script src="cities.js?v=5"></script>
+<script src="sound.js?v=5"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

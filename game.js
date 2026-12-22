@@ -35,6 +35,15 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('hagen-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('hagen-' + k, JSON.stringify(v)); } catch { } } };
 
+  /* A Home Screen copy on iPad or iPhone starts with empty storage, so its web address carries the saved game over once. */
+  const SAVED = ['best', 'best-austin', 'best-twin', 'best-chicago', 'city', 'ride', 'wallet', 'owned', 'paint', 'gear', 'weapon', 'level'];
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (standalone && !store.get('moved')) {
+    try { const d = JSON.parse(new URLSearchParams(location.search).get('save')); if (d && store.get('wallet') === undefined) for (const k of SAVED) if (d[k] != null) store.set(k, d[k]); } catch { }
+    store.set('moved', 1);
+  }
+  const carrySave = () => { try { const d = {}; for (const k of SAVED) { const v = store.get(k); if (v !== undefined) d[k] = v; } history.replaceState(null, '', '?save=' + encodeURIComponent(JSON.stringify(d))); } catch { } };
+
   let city = CITIES[store.get('city', 'sf')] ? store.get('city', 'sf') : 'sf', C = CITIES[city];
   const bestKey = () => city === 'sf' ? 'best' : 'best-' + city;
 
@@ -455,7 +464,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
 
   /* ---------- screens and controls ---------- */
   let paused = false;
-  function home() { reset(); G.mode = 'home'; hagen.rotation.y = 0; $('home').hidden = false; $('hud').hidden = $('end').hidden = $('paused').hidden = true; txt('best', 'Best score: ' + store.get(bestKey(), 0).toLocaleString()); }
+  function home() { if (location.search.startsWith('?save=') && !standalone) carrySave(); reset(); G.mode = 'home'; hagen.rotation.y = 0; $('home').hidden = false; $('hud').hidden = $('end').hidden = $('paused').hidden = true; txt('best', 'Best score: ' + store.get(bestKey(), 0).toLocaleString()); }
   function pickCity(c) { city = c; C = CITIES[c]; store.set('city', c); buildCity(); home(); draw(2); }
   function pickLevel(l) { level = l; L = LEVELS[l]; store.set('level', l); document.querySelectorAll('.levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
   document.querySelectorAll('.levels button').forEach(b => { b.onclick = () => pickLevel(b.dataset.l); });
@@ -466,6 +475,18 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   $('prev').onclick = () => swap(-1); $('next').onclick = () => swap(1); $('play').onclick = $('again').onclick = play; $('tohome').onclick = home;
   $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('quit').onclick = () => { bank(); pause(false); Sound.stop(); home(); };
   $('sound').onclick = () => { $('sound').textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); };
+  /* ---------- full screen ----------
+     iPad and iPhone: Safari leaves full screen on any swipe down, which is our Dash, so there we show how to add
+     the game to the Home Screen instead. That opens full screen and keeps every swipe. */
+  const root = document.documentElement, isApple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const canFull = document.fullscreenEnabled && !!root.requestFullscreen, embedded = window.top !== window;
+  const showFull = () => { const on = !!document.fullscreenElement; document.querySelectorAll('.fsb').forEach(b => b.hidden = standalone || (isApple ? embedded : !canFull)); document.querySelectorAll('.fst').forEach(b => b.textContent = on ? 'Exit full screen' : 'Full screen'); $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); };
+  $('full').onclick = $('fullp').onclick = () => {
+    if (isApple) { carrySave(); $('addhome').hidden = false; return; }
+    (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' })).catch(() => { });
+  };
+  $('addok').onclick = () => { $('addhome').hidden = true; };
+  addEventListener('fullscreenchange', () => { showFull(); if (!document.fullscreenElement) pause(true); }); showFull();
   $('ghost').onpointerdown = ghost;
   let firePid = null; const letGo = e => { if (!e || e.pointerId === firePid) { firePid = null; G.hold = false; } };
   $('fire').onpointerdown = e => { firePid = e.pointerId; G.hold = true; fire(); }; $('fire').onclick = e => e.detail === 0 && fire(); $('fire').oncontextmenu = e => e.preventDefault();
