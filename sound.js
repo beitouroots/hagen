@@ -55,6 +55,7 @@ const Sound = (() => {
     bark: t => { for (const d of [0, .2]) { tone(t + d, 420, .11, 'sawtooth', .28, 170); hiss(t + d, .08, .3, 900); } },
     mel: t => { for (let i = 0; i < 4; i++) tone(t + i * .22, 80 + i * 18, .24, 'sawtooth', .3, 190 + i * 30); seq([72, 72, 72, 79], .1, 'square', .13); },
     lose: () => seq([64, 63, 62, 61, 57, 52], .15, 'sawtooth', .16),
+    goo: t => { tone(t, 260, .12, 'sine', .3, 90); hiss(t, .1, .2, 600); }, zap: t => tone(t, 1500, .13, 'square', .07, 300),
     fall: t => tone(t, 900, .7, 'sine', .4, 140),
     hit: t => tone(t, 190, .1, 'square', .16, 90), warn: t => tone(t, 330, .14, 'square', .09, 300)
   };

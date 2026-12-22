@@ -86,5 +86,33 @@ const CITIES = {
       ['The Rocket Jump', 'In 1974, a daredevil tried to cross this canyon in a rocket.'],
       ['The potato', 'It is the official state vegetable of Idaho.']
     ]
+  },
+  chicago: {
+    name: 'Chicago',
+    boss: { name: 'The Big Cheese', short: 'The Big Cheese', body: 'pizzaboss', arms: ['sliceL', 'sliceR'], at: [3.6, 3.2, .2] },
+    what: { citybus: 'A city bus', icecream: 'An ice cream truck' },
+    zones: [
+      { name: 'Michigan Avenue', tip: 'Swipe to steer. Tap Shoot!', sky: ['#2c93e6', '#d3ecfb'], seg: 'cseg0', side: ['ctow0', 'ctow1', 'ctow2', 'ctow3', 'ctow4'], extra: ['lamp'], far: 'chicago', tall: 'citybus', low: ['barricade', 'hydrants'], micro: { type: 'ramp', name: 'River backflips', tip: 'Hit every ramp!', goal: ['flip', 'flips'] } },
+      { name: 'The Loop', tip: 'Drive under the L train!', sky: ['#3a8fd6', '#e6ecf2'], seg: 'cseg2', side: ['brick0', 'brick1', 'ctow0', 'ctow4'], extra: [null], over: 'el', arch: 'train', straight: true, far: null, tall: 'citybus', low: ['hydrants', 'crates'], micro: { type: 'fall', model: 'hotdog', name: 'Hot dog rain', tip: 'Catch hot dogs, dodge broccoli!', goal: ['hot dog', 'hot dogs'] } },
+      { name: 'Lake Shore Drive', tip: 'Swipe up to jump', sky: ['#2b9bea', '#d8f2fb'], seg: 'cseg4', side: ['beach'], extra: [null], far: 'chicago', tall: 'icecream', hill: .0006, low: ['crates', 'barricade'], micro: { type: 'catch', model: 'penguin', name: 'Penguin catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
+      { name: 'Navy Pier', tip: 'No guardrails. Don\'t fall off!', sky: ['#3f7fd0', '#ffe0bd'], seg: 'cseg6', side: ['boatA', 'boatB', null, 'sailb'], extra: ['gull', null], far: 'chicago', tall: 'icecream', edge: true, arch: 'lightarch', low: ['barrels', 'barricade'], micro: { type: 'goal', name: 'Windy City field goals', tip: 'Kick it through the posts!', goal: ['goal', 'goals'] } },
+      { sky: ['#12123a', '#7a4a9c'], seg: 'cseg7', side: ['nite0', 'nite1', 'nite2'], extra: ['lamp', null], far: 'nightline', straight: true }
+    ],
+    stops: [
+      { name: 'Chicago River', tip: 'It is green! And no guardrails!', seg: 'cseg1', side: ['boatA', null, 'boatB', null], extra: [null], edge: true },
+      { name: 'Willis Tower', tip: 'It is straight ahead!', seg: 'cseg3', side: ['brick0', 'ctow3', 'ctow0'], extra: ['lamp', null], straight: true },
+      { name: 'Dinosaur Museum', tip: 'Drive past the T. rex!', seg: 'cseg5', side: ['trex', 'trex', 'ctree'], extra: [null], straight: true }
+    ],
+    lands: [{ k: 'willis', x: 0, y: -4, z: -210, s: 1, from: 45, to: 70 }, { k: 'museum', x: 0, y: -2, z: -205, s: 1, from: 80, to: 105 }, { k: 'ferris', x: 34, y: -4, z: -215, s: .95, from: 104, to: 140 }, { k: 'fireworks', x: 0, y: 4, z: -230, s: 1, from: 141, to: 999 }],
+    cards: [
+      ['Michigan Avenue', 'Part of this street is nicknamed the Magnificent Mile.'],
+      ['Chicago River', 'The city dyes this river green for St. Patrick\'s Day.'],
+      ['The Loop', 'Chicago\'s elevated train, the L, started running in 1892.'],
+      ['Willis Tower', 'It has 110 floors and was once the tallest building in the world.'],
+      ['Lake Michigan', 'Penguins live right by the lake at the Shedd Aquarium.'],
+      ['Field Museum', 'SUE the T. rex lives here. The skeleton is about 90 percent complete.'],
+      ['Navy Pier', 'The very first Ferris wheel was built in Chicago in 1893.'],
+      ['Deep-dish pizza', 'Chicago has been famous for it since 1943.']
+    ]
   }
 };
