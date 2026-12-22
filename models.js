@@ -209,7 +209,9 @@ const Models = (() => {
     }
     return p;
   };
-  const pier = () => { const p = []; for (let z = -9; z <= 9; z += 2) p.push(B((z + 9) % 4 ? '#c79a68' : '#b98b59', 0, -.4, z, 13, .4, 1.92)); for (const s of [-1, 1]) for (let z = -5; z <= 5; z += 10) { p.push(B('#2b9fd0', s * 37, -2.2, z, 61, .3, 10), B('#8fdcf5', s * 12, -1.92, z + 2, 5, .03, .5), B('#8fdcf5', s * 20, -1.92, z - 3, 7, .03, .5), C('#7b5836', s * 6.4, -.2, z, .3, .3, 3.2, 8), C('#ffffff', s * 6.4, 1.3, z, .32, .32, .3, 8)); } for (const x of [-1.2, 1.2]) for (let z = -5; z <= 5; z += 10) p.push(B('#fff1cf', x, 0, z, .14, .015, 4.4)); return p; };
+  /* yellow and black edge: no guardrail here, he can fall off */
+  const rims = () => { const p = []; for (let i = 0; i < 20; i++) for (const s of [-1, 1]) p.push(B(i % 2 ? '#14161c' : '#ffd23c', s * 4.05, .01, -9.5 + i, .34, .1, 1)); return p; };
+  const pier = () => { const p = []; for (let z = -9; z <= 9; z += 2) p.push(B((z + 9) % 4 ? '#c79a68' : '#b98b59', 0, -.4, z, 8.4, .4, 1.92)); p.push(...rims()); for (const s of [-1, 1]) for (let z = -5; z <= 5; z += 10) { p.push(B('#8a6238', s * 3.6, -2.4, z, .5, 2.1, .5), B('#2b9fd0', s * 34, -2.2, z, 68, .3, 10), B('#8fdcf5', s * 12, -1.92, z + 2, 5, .03, .5), B('#8fdcf5', s * 20, -1.92, z - 3, 7, .03, .5)); } for (const x of [-1.2, 1.2]) for (let z = -5; z <= 5; z += 10) p.push(B('#fff1cf', x, 0, z, .14, .015, 4.4)); return p; };
   const deck = water => { const p = []; const o = '#e2502b'; for (let z = -5; z <= 5; z += 10) { p.push(B('#565d6b', 0, -.4, z, 8.4, .4, 10), B('#9aa3b0', -5.2, -.4, z, 2, .56, 10), B('#9aa3b0', 5.2, -.4, z, 2, .56, 10)); for (const s of [-1, 1]) p.push(B(o, s * 6.3, -.8, z, .4, 1.3, 10), B(o, s * 6.3, 1.1, z, .16, .14, 10), B(water, s * 40, -9, z, 68, .3, 10)); for (const x of [-1.2, 1.2]) p.push(B('#ffd23c', x, 0, z, .14, .015, 4.4)); } for (const s of [-1, 1]) for (let z = -8; z <= 8; z += 4) p.push(B(o, s * 6.3, .4, z, .12, .8, .12), B('#c9432a', s * 6.5, .4, z, .1, 14, .1)); return p; };
   const house = (c, t, h) => {
     const p = [B(c, 9.6, 0, 0, 6, h, 8.6), B(t, 9.6, h, 0, 6.4, .3, 9), B(c, 9.6, h + .3, 0, 6, 2.6, 8.6, { tz: 0 }), B(t, 6.55, h + .4, 0, .12, .3, 8.8), B('#ffffff', 6.56, h + .9, 0, .1, .9, 1)];
@@ -282,7 +284,7 @@ const Models = (() => {
 
   for (const [k, c] of Object.entries(paints)) Object.assign(defs, { ['lifted-' + k]: () => lifted(...c), ['wedge-' + k]: () => wedge(...c), ['taxi-' + k]: () => taxi(...c) });
 
-  const extend = f => Object.assign(defs, f({ B, C, S, HP, shade, street, shop, dog, flame }));
+  const extend = f => Object.assign(defs, f({ B, C, S, HP, shade, rims, street, shop, dog, flame }));
   const cache = {};
   const geo = k => cache[k] || (cache[k] = merge(defs[k]()));
   const mesh = (k, m = world) => new T.Mesh(geo(k), m);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hagen: City Blaster</title>
-<meta name="claude:search" content="A 3D endless-runner style driving game for kids, played with one thumb on a phone. The player swipes between lanes through San Francisco or Austin in a 3-minute run, launching footballs at goofy robots, collecting coins, doing backflips and beating a giant robot boss. Chunky, colorful block graphics, similar to a lane runner like Temple Run.">
+<meta name="claude:search" content="A 3D endless-runner style driving game for kids, played with one thumb on a phone. The player swipes between lanes through San Francisco, Austin or Twin Falls in a 3-minute run, launching footballs at goofy robots, collecting coins, doing backflips and beating a giant robot boss. Chunky, colorful block graphics, similar to a lane runner like Temple Run.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3fa9f5">
@@ -53,7 +53,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div id="best">Best score: 0</div>
   <div class="gap"></div>
   <div class="pick"><button id="prev" aria-label="Previous ride">&#8249;</button><div id="carname">Blue Thunder</div><button id="next" aria-label="Next ride">&#8250;</button></div>
-  <div class="cities" role="group" aria-label="Pick a city"><button data-c="sf">San Francisco</button><button data-c="austin">Austin</button><div>Twin Falls<small>Coming soon</small></div></div>
+  <div class="cities" role="group" aria-label="Pick a city"><button data-c="sf">San Francisco</button><button data-c="austin">Austin</button><button data-c="twin">Twin Falls</button></div>
   <button id="play" class="go">Play</button>
   <div class="row"><button id="garb">Garage <span class="wal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#ffc21f" stroke="#14264a" stroke-width="2.500"/><path fill="#b36a08" d="m12 5.500 2 4.300 4.700.6-3.500 3.200.9 4.700L12 16l-4.100 2.300.9-4.700-3.500-3.200 4.700-.6z"/></svg><b class="wn">0</b></span></button><button id="howb">How to play</button></div>
 </section>
@@ -162,18 +162,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p>You also score for driving, smashing things and winning mini games. Keep a streak going without crashing to multiply your points, up to x5.</p>
   <p>Coins are also money! Spend them in the Garage on colors and gear.</p>
   <h3>These wipe you out</h3>
-  <ul class="pic bad"><li><img data-m="hole" alt=""><span>Potholes: jump or steer around them</span></li><li><img data-m="cablecar" alt=""><span>Big things, like cable cars, food trucks and longhorns</span></li><li><img data-m="broc" alt=""><span>The boss's giant broccoli</span></li></ul>
+  <ul class="pic bad"><li><img data-m="cliff" alt=""><span>Yellow and black edges: no guardrails! Go past the outside lane and you fall off</span></li><li><img data-m="hole" alt=""><span>Potholes: jump or steer around them</span></li><li><img data-m="cablecar" alt=""><span>Big things, like cable cars, longhorns and moose</span></li><li><img data-m="broc" alt=""><span>The boss's giant broccoli</span></li></ul>
   <p>Everything else only slows you down, but it costs 150 points and your streak.</p>
   <h3>Uncle Mel has your back</h3>
   <ul class="pic"><li><img data-m="mel" alt=""><span>He saves you 3 times, then clears the road for 5 seconds. The next wipeout ends your run.</span></li></ul>
   <button id="howx" class="go">Got it</button>
 </div></section>
 
-<script src="three.min.js"></script>
-<script src="models.js"></script>
-<script src="austin.js"></script>
-<script src="cities.js"></script>
-<script src="sound.js"></script>
-<script src="game.js"></script>
+<script src="three.min.js?v=3"></script>
+<script src="models.js?v=3"></script>
+<script src="austin.js?v=3"></script>
+<script src="twinfalls.js?v=3"></script>
+<script src="cities.js?v=3"></script>
+<script src="sound.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

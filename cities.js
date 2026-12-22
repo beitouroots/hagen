@@ -1,4 +1,5 @@
 /* CITIES: everything that makes one map different from another. To add a city, add a block here.
+   edge: true means no guardrails, so swiping past the outside lane makes him fall off.
    Each city has 4 zones plus a boss zone. "stops" are famous places partway through a zone.
    micro.type: ramp (backflips), fall (catch things), catch (pass the ball), goal (field goals). */
 const CITIES = {
@@ -9,14 +10,14 @@ const CITIES = {
     zones: [
       { name: 'Victorian Hills', tip: 'Swipe to steer. Tap Shoot!', sky: ['#2f9df2', '#c9ecff'], seg: 'seg0', side: ['house0', 'house1', 'house2', 'house3', 'house4', 'house5'], extra: ['lamp'], far: 'city', tall: 'cablecar', drive: 5, hill: .0011, low: ['barricade', 'crates'], micro: { type: 'ramp', name: 'Backflip bonanza', tip: 'Hit every ramp!', goal: ['flip', 'flips'] } },
       { name: 'Mission District', tip: 'Grab every coin!', sky: ['#29a8e0', '#ffe9bd'], seg: 'seg1', side: ['shop0', 'shop1', 'shop2', 'shop3'], extra: ['palm'], far: 'warmcity', tall: 'foodtruck', hill: .0005, low: ['crates', 'barricade'], micro: { type: 'fall', model: 'coin', name: 'Coin rain', tip: 'Catch coins, dodge broccoli!', goal: ['coin', 'coins'] } },
-      { name: "Fisherman's Wharf", tip: 'Swipe up to jump', sky: ['#3a8fe0', '#d5f3fb'], seg: 'seg2', side: ['wharfA', 'boatA', 'float', 'wharfB', 'boatB', 'float'], extra: ['gull'], far: 'city', tall: 'boatT', low: ['barrels', 'crates'], micro: { type: 'catch', model: 'sealion', name: 'Sea lion catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
+      { name: "Fisherman's Wharf", tip: 'No guardrails. Don\'t fall off!', edge: true, sky: ['#3a8fe0', '#d5f3fb'], seg: 'seg2', side: ['wharfA', 'boatA', 'float', 'wharfB', 'boatB', 'float'], extra: ['gull'], far: 'city', tall: 'boatT', low: ['barrels', 'crates'], micro: { type: 'catch', model: 'sealion', name: 'Sea lion catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
       { name: 'Golden Gate Bridge', tip: 'Swipe down to turbo smash', sky: ['#5fa6d8', '#f4e6d8'], seg: 'seg3', side: ['sailb', null, null], extra: ['gull', null], far: 'headlands', tall: 'cablecar', drive: 5, straight: true, arch: 'tower', low: ['barricade', 'barrels'], micro: { type: 'goal', name: 'Field goal frenzy', tip: 'Kick it through the posts!', goal: ['goal', 'goals'] } },
       { sky: ['#5b3fa0', '#ff9d6e'], seg: 'seg4', side: ['sailb', null, null], extra: ['gull', null], far: 'headlands', straight: true, arch: 'tower' }
     ],
     stops: [
       { name: 'Lombard Street', tip: 'Hang on, it is crooked!', seg: 'seg5', side: ['house0', 'house3', 'house1', 'house5'], extra: [null], crooked: true },
       { name: 'Chinatown', tip: 'Drive through the Dragon Gate', seg: 'seg6', side: ['china0', 'china1', 'china2'], extra: ['lamp', null], over: 'lanterns', first: 'gate' },
-      { name: 'Alcatraz Island', tip: 'Look across the bay!', seg: 'seg2', side: ['boatA', 'float', 'boatB', null], extra: ['gull'] }
+      { name: 'Alcatraz Island', edge: true, tip: 'Look across the bay!', seg: 'seg2', side: ['boatA', 'float', 'boatB', null], extra: ['gull'] }
     ],
     lands: [{ k: 'alcatraz', x: 36, y: -6, z: -215, s: 1.15, from: 79, to: 105 }, { k: 'alcatraz', x: -44, y: -6, z: -215, s: 1.15, from: 105, to: 999 }],
     cards: [
@@ -42,9 +43,9 @@ const CITIES = {
       { sky: ['#1f2f7a', '#ff9a5e'], seg: 'aseg7', side: ['stand', 'flags', 'stand'], extra: [null], far: 'hillc', straight: true, arch: 'gantry' }
     ],
     stops: [
-      { name: 'Congress Avenue Bridge', tip: 'Here come the bats!', sky: ['#5a4bb0', '#ffb27a'], seg: 'aseg1', side: ['cypress', 'kayak', null], extra: [null], bats: true },
+      { name: 'Congress Avenue Bridge', tip: 'Bats! And no guardrails!', edge: true, sky: ['#5a4bb0', '#ffb27a'], seg: 'aseg1', side: ['cypress', 'kayak', null], extra: [null], bats: true },
       { name: 'Texas State Capitol', tip: 'It is straight ahead!', seg: 'aseg3', side: ['oak', 'flagpole', 'oak2'], extra: ['flagpole', null], straight: true },
-      { name: 'Barton Springs', tip: 'Time for a swim!', seg: 'aseg5', side: ['swim', 'board', 'swim', null], extra: [null] }
+      { name: 'Barton Springs', tip: 'Don\'t fall in the pool!', edge: true, seg: 'aseg5', side: ['swim', 'board', 'swim', null], extra: [null] }
     ],
     lands: [{ k: 'capitol', x: 0, y: -4, z: -205, s: 1, from: 45, to: 70 }, { k: 'cota', x: 40, y: -6, z: -225, s: .95, from: 104, to: 999 }],
     cards: [
@@ -56,6 +57,34 @@ const CITIES = {
       ['Barton Springs', 'Underground springs keep this pool about 68 degrees all year.'],
       ['Circuit of the Americas', 'This race track has 20 turns and a 133-foot hill.'],
       ['The armadillo', 'It is the official state small mammal of Texas.']
+    ]
+  },
+  twin: {
+    name: 'Twin Falls',
+    boss: { name: 'King Tater', short: 'King Tater', body: 'tater', arms: ['fistL', 'fistR'], at: [3.5, 3.2, .4] },
+    what: { spudtruck: 'A giant potato truck', boulder: 'A giant boulder', moose: 'A giant moose' },
+    zones: [
+      { name: 'Downtown Twin Falls', tip: 'Swipe to steer. Tap Shoot!', sky: ['#2c97ea', '#d9eefb'], seg: 'tseg0', side: ['main0', 'main1', 'main2', 'main3', 'main4'], extra: ['lamp'], far: 'mountains', tall: 'spudtruck', hill: .0006, low: ['barricade', 'sacks'], micro: { type: 'ramp', name: 'Barnyard backflips', tip: 'Hit every ramp!', goal: ['flip', 'flips'] } },
+      { name: 'Snake River Canyon', tip: 'No guardrails. Don\'t fall off!', sky: ['#2f9be6', '#ffe7c4'], seg: 'tseg2', side: [null], extra: [null], far: 'mountains', tall: 'boulder', edge: true, low: ['logs', 'barricade'], micro: { type: 'fall', model: 'fries', name: 'French fry rain', tip: 'Catch fries, dodge broccoli!', goal: ['box of fries', 'boxes of fries'] } },
+      { name: 'Snake River Road', tip: 'Watch out for moose!', sky: ['#3a9fe4', '#e3f4ea'], seg: 'tseg4', side: ['pine', 'basalt', 'pine', 'basalt'], extra: ['blooms', null], far: 'mountains', tall: 'moose', hill: .0009, low: ['logs', 'hay'], micro: { type: 'catch', model: 'marmot', name: 'Marmot catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
+      { name: 'The Rocket Jump', tip: 'Daredevils only. Don\'t fall off!', sky: ['#3d7fd0', '#ffd9a6'], seg: 'tseg6', side: [null], extra: [null], far: 'mountains', tall: 'spudtruck', edge: true, hill: .0008, arch: 'jumparch', low: ['tires', 'barricade'], micro: { type: 'goal', name: 'Canyon field goals', tip: 'Kick it through the posts!', goal: ['goal', 'goals'] } },
+      { sky: ['#40246e', '#ff8f5a'], seg: 'tseg7', side: ['fieldN', 'barn', 'fieldN', 'fieldN'], extra: [null], far: 'mountains', straight: true }
+    ],
+    stops: [
+      { name: 'Potato Farms', tip: 'Welcome to spud country!', seg: 'tseg1', side: ['field', 'barn', 'field', 'tractor', 'field'], extra: [null] },
+      { name: 'Perrine Bridge', tip: 'Look at the parachutes!', seg: 'tseg3', side: ['chuteA', null, 'chuteB', 'chuteC', null], extra: [null] },
+      { name: 'Shoshone Falls', tip: 'It is straight ahead!', seg: 'tseg5', side: ['pine', 'basalt', null], extra: [null], straight: true }
+    ],
+    lands: [{ k: 'shoshone', x: 0, y: -6, z: -210, s: 1.05, from: 80, to: 105 }, { k: 'rainbow', x: 14, y: 0, z: -190, s: 1, from: 80, to: 105 }],
+    cards: [
+      ['Twin Falls', 'This Idaho city sits right beside a giant canyon.'],
+      ['Potato Farms', 'Idaho grows almost a third of all U.S. potatoes.'],
+      ['Snake River Canyon', 'The Snake River runs along the bottom, far below the road.'],
+      ['Perrine Bridge', 'It stands 486 feet above the river. Parachute jumpers love it.'],
+      ['The Snake River', 'This river flows out of Wyoming, near Yellowstone.'],
+      ['Shoshone Falls', 'At 212 feet, it is taller than Niagara Falls.'],
+      ['The Rocket Jump', 'In 1974, a daredevil tried to cross this canyon in a rocket.'],
+      ['The potato', 'It is the official state vegetable of Idaho.']
     ]
   }
 };
