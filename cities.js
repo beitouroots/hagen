@@ -1,0 +1,61 @@
+/* CITIES: everything that makes one map different from another. To add a city, add a block here.
+   Each city has 4 zones plus a boss zone. "stops" are famous places partway through a zone.
+   micro.type: ramp (backflips), fall (catch things), catch (pass the ball), goal (field goals). */
+const CITIES = {
+  sf: {
+    name: 'San Francisco',
+    boss: { name: 'Captain Clawbot', short: 'Clawbot', body: 'crab', arms: ['clawL', 'clawR'], at: [3.5, 3.1, .8] },
+    what: { cablecar: 'A cable car', foodtruck: 'A food truck', boatT: 'A runaway boat' },
+    zones: [
+      { name: 'Victorian Hills', tip: 'Swipe to steer. Tap Shoot!', sky: ['#2f9df2', '#c9ecff'], seg: 'seg0', side: ['house0', 'house1', 'house2', 'house3', 'house4', 'house5'], extra: ['lamp'], far: 'city', tall: 'cablecar', drive: 5, hill: .0011, low: ['barricade', 'crates'], micro: { type: 'ramp', name: 'Backflip bonanza', tip: 'Hit every ramp!', goal: ['flip', 'flips'] } },
+      { name: 'Mission District', tip: 'Grab every coin!', sky: ['#29a8e0', '#ffe9bd'], seg: 'seg1', side: ['shop0', 'shop1', 'shop2', 'shop3'], extra: ['palm'], far: 'warmcity', tall: 'foodtruck', hill: .0005, low: ['crates', 'barricade'], micro: { type: 'fall', model: 'coin', name: 'Coin rain', tip: 'Catch coins, dodge broccoli!', goal: ['coin', 'coins'] } },
+      { name: "Fisherman's Wharf", tip: 'Swipe up to jump', sky: ['#3a8fe0', '#d5f3fb'], seg: 'seg2', side: ['wharfA', 'boatA', 'float', 'wharfB', 'boatB', 'float'], extra: ['gull'], far: 'city', tall: 'boatT', low: ['barrels', 'crates'], micro: { type: 'catch', model: 'sealion', name: 'Sea lion catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
+      { name: 'Golden Gate Bridge', tip: 'Swipe down to turbo smash', sky: ['#5fa6d8', '#f4e6d8'], seg: 'seg3', side: ['sailb', null, null], extra: ['gull', null], far: 'headlands', tall: 'cablecar', drive: 5, straight: true, arch: 'tower', low: ['barricade', 'barrels'], micro: { type: 'goal', name: 'Field goal frenzy', tip: 'Kick it through the posts!', goal: ['goal', 'goals'] } },
+      { sky: ['#5b3fa0', '#ff9d6e'], seg: 'seg4', side: ['sailb', null, null], extra: ['gull', null], far: 'headlands', straight: true, arch: 'tower' }
+    ],
+    stops: [
+      { name: 'Lombard Street', tip: 'Hang on, it is crooked!', seg: 'seg5', side: ['house0', 'house3', 'house1', 'house5'], extra: [null], crooked: true },
+      { name: 'Chinatown', tip: 'Drive through the Dragon Gate', seg: 'seg6', side: ['china0', 'china1', 'china2'], extra: ['lamp', null], over: 'lanterns', first: 'gate' },
+      { name: 'Alcatraz Island', tip: 'Look across the bay!', seg: 'seg2', side: ['boatA', 'float', 'boatB', null], extra: ['gull'] }
+    ],
+    lands: [{ k: 'alcatraz', x: 36, y: -6, z: -215, s: 1.15, from: 79, to: 105 }, { k: 'alcatraz', x: -44, y: -6, z: -215, s: 1.15, from: 105, to: 999 }],
+    cards: [
+      ['Cable cars', 'San Francisco\'s cable cars are a moving National Historic Landmark.'],
+      ['Lombard Street', 'This famous crooked block has eight sharp turns.'],
+      ['The Mission', 'The giant Mission burrito got its name from this neighborhood.'],
+      ['Chinatown', 'San Francisco has the oldest Chinatown in North America.'],
+      ['Pier 39', 'Wild sea lions started moving onto the docks here around 1989.'],
+      ['Alcatraz', 'This island had the first lighthouse on the West Coast.'],
+      ['Golden Gate Bridge', 'Its famous paint color is called International Orange.'],
+      ['The fog', 'The city is so foggy that people gave the fog a name: Karl.']
+    ]
+  },
+  austin: {
+    name: 'Austin',
+    boss: { name: 'Sheriff Dillo', short: 'Sheriff Dillo', body: 'dillo', arms: ['pawL', 'pawR'], at: [2.5, 2.7, 1.2] },
+    what: { foodtruck: 'A food truck', longhorn: 'A giant longhorn', hauler: 'A race truck' },
+    zones: [
+      { name: 'South Congress', tip: 'Swipe to steer. Tap Shoot!', sky: ['#249be8', '#d6f0ff'], seg: 'aseg0', side: ['soco0', 'soco1', 'soco2', 'soco3', 'soco4'], extra: ['agave', 'lamp'], far: 'austin', tall: 'foodtruck', hill: .0007, low: ['barricade', 'crates'], micro: { type: 'ramp', name: 'Bat bridge backflips', tip: 'Flip with the bats!', goal: ['flip', 'flips'] } },
+      { name: 'Downtown Austin', tip: 'Grab every coin!', sky: ['#2f9df2', '#dff2ff'], seg: 'aseg2', side: ['atow0', 'atow1', 'atow2', 'atow3'], extra: ['lamp'], far: null, tall: 'foodtruck', low: ['crates', 'barricade'], micro: { type: 'fall', model: 'guitar', name: 'Guitar rain', tip: 'Catch guitars, dodge broccoli!', goal: ['guitar', 'guitars'] } },
+      { name: 'Zilker Park', tip: 'Watch out for longhorns!', sky: ['#2b9bea', '#dcf5e6'], seg: 'aseg4', side: ['oak', 'oak2', 'blooms', 'kiteA', 'oak', 'kiteB'], extra: ['blooms', null], far: 'austin', tall: 'longhorn', hill: .0008, low: ['hay', 'crates'], micro: { type: 'catch', model: 'pup', name: 'Dog park catch', tip: 'Line up and pass the ball!', goal: ['catch', 'catches'] } },
+      { name: 'Circuit of the Americas', tip: 'Race the F1 track!', sky: ['#3f93dc', '#ffe6c9'], seg: 'aseg6', side: ['stand', 'flags', 'pit', 'stand'], extra: [null], far: 'hillc', tall: 'hauler', drive: 5, hill: .0013, arch: 'gantry', low: ['tires', 'barricade'], micro: { type: 'goal', name: 'Texas field goals', tip: 'Kick it through the posts!', goal: ['goal', 'goals'] } },
+      { sky: ['#1f2f7a', '#ff9a5e'], seg: 'aseg7', side: ['stand', 'flags', 'stand'], extra: [null], far: 'hillc', straight: true, arch: 'gantry' }
+    ],
+    stops: [
+      { name: 'Congress Avenue Bridge', tip: 'Here come the bats!', sky: ['#5a4bb0', '#ffb27a'], seg: 'aseg1', side: ['cypress', 'kayak', null], extra: [null], bats: true },
+      { name: 'Texas State Capitol', tip: 'It is straight ahead!', seg: 'aseg3', side: ['oak', 'flagpole', 'oak2'], extra: ['flagpole', null], straight: true },
+      { name: 'Barton Springs', tip: 'Time for a swim!', seg: 'aseg5', side: ['swim', 'board', 'swim', null], extra: [null] }
+    ],
+    lands: [{ k: 'capitol', x: 0, y: -4, z: -205, s: 1, from: 45, to: 70 }, { k: 'cota', x: 40, y: -6, z: -225, s: .95, from: 104, to: 999 }],
+    cards: [
+      ['South Congress', 'Locals call this street SoCo. It is packed with shops and food.'],
+      ['Congress Avenue Bridge', 'Up to 1.5 million bats live under this bridge.'],
+      ['Downtown Austin', 'Austin calls itself the Live Music Capital of the World.'],
+      ['Texas State Capitol', 'It is taller than the U.S. Capitol in Washington, D.C.'],
+      ['Zilker Park', 'People fly giant kites at a festival here every spring.'],
+      ['Barton Springs', 'Underground springs keep this pool about 68 degrees all year.'],
+      ['Circuit of the Americas', 'This race track has 20 turns and a 133-foot hill.'],
+      ['The armadillo', 'It is the official state small mammal of Texas.']
+    ]
+  }
+};
