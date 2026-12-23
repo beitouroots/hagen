@@ -18,16 +18,18 @@ const GEAR = [['horns', 'Bull horns', 900, 'truck'], ['wheels', 'Monster wheels'
   ['shades', 'Cool shades', 500, 'dog'], ['dogcape', 'Super cape', 700, 'dog'], ['doghat', 'Cowboy hat', 900, 'dog'], ['dogjet', 'Jet pack', 1500, 'dog'], ['dogcrown', 'Gold crown', 2500, 'dog']];
 
 /* Blasters: rate = seconds between taps, hurt = damage to the boss, splash = also pops bots in the next lane,
-   pierce = keeps going through bots, smash = breaks small things too. */
+   pierce = keeps going through bots, smash = breaks small things too, toast = burns up the bots' broccoli (not the boss's giant one),
+   grow = swells as it flies, wide = extra reach to the sides, puffs = extra flames that are only for looks. */
 const WEAPONS = {
   ball: { name: 'Footballs', cost: 0, about: 'The classic', shots: ['ball'], v: 66, spin: 18, hurt: 1, range: 52, bits: ['#8f4a20', '#ffffff'], snd: 'shoot' },
   goo: { name: 'Slime blaster', cost: 800, about: 'Splats the next lane too', shots: ['shot_slime'], v: 60, spin: 2, hurt: 1, range: 52, splash: 3, bits: ['#6be03a', '#3fae1f', '#8df25e'], snd: 'goo' },
   paint: { name: 'Triple paint', cost: 1600, about: 'Hits all 3 lanes', shots: ['shot_paint0', 'shot_paint1', 'shot_paint2'], v: 66, spin: 0, hurt: .45, range: 52, bits: ['#ff3b5f', '#ffd23c', '#2f8fff'], snd: 'shoot' },
   pizza: { name: 'Pizza launcher', cost: 2600, about: 'Flies right through bots', shots: ['shot_pizza'], v: 58, flat: 20, hurt: 1.1, range: 62, pierce: true, bits: ['#ffc93c', '#c9301d', '#d99a4e'], snd: 'shoot' },
+  fire: { name: 'Flamethrower', cost: 3400, about: 'Short range. Toasts flying broccoli!', shots: ['shot_fire0'], puffs: ['shot_fire1', 'shot_fire2', 'shot_fire0'], v: 46, spin: 5, grow: 2.3, hurt: 1.3, range: 33, wide: .35, pierce: true, smash: true, toast: true, glow: true, bits: ['#ffd23c', '#ff9a1f', '#ff5a1f'], snd: 'fire' },
   laser: { name: 'Rainbow laser', cost: 4500, about: 'Super fast. Smashes crates too', shots: ['shot_laser'], v: 150, spin: 0, hurt: 1.2, range: 80, pierce: true, smash: true, glow: true, bits: ['#ff3b3b', '#ffe03c', '#4fd95a', '#3fa8ff', '#a05bff'], snd: 'zap' }
 };
 /* Garage tabs. Two items in the same slot can't be worn together. */
-const TABS = [['paint', 'Colors'], ['truck', 'Truck'], ['hagen', 'Hagen'], ['dog', 'Douglas'], ['gun', 'Blasters']];
+const TABS = [['paint', 'Colors'], ['truck', 'Ride'], ['hagen', 'Hagen'], ['dog', 'Douglas'], ['gun', 'Blasters']];
 const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
 
 {
@@ -65,7 +67,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   const blob = M.mesh('blob', M.warn); scene.add(blob);
   const hagen = new T.Group(), hHead = M.mesh('hagenHead', M.hero), hBody = M.mesh('hagenBody', M.hero), dog = M.mesh('dog', M.hero);
   hHead.position.y = .62; const capeM = M.mesh('cape', M.hero), gunM = M.mesh('gun_ball', M.hero), dogWear = {}; for (const k of ['shades', 'dogcape', 'doghat', 'dogjet', 'dogcrown']) dog.add(dogWear[k] = M.mesh(k, M.hero)); let dogY = 1.4; hBody.add(gunM); hagen.add(hBody, hHead, capeM); hagen.scale.setScalar(1.12);
-  let ride = clamp(store.get('ride', 0), 0, 2), wheels = [], jets = [];
+  let ride = clamp(store.get('ride', 0), 0, M.rides.length - 1), wheels = [], jets = [], lean = 0;
   let wallet = +store.get('wallet', 0) || 0, owned = store.get('owned', ['stock']), paint = store.get('paint', 'stock'), gear = store.get('gear', []), weapon = WEAPONS[store.get('weapon', 'ball')] ? store.get('weapon', 'ball') : 'ball', pick = null;
   if (!owned.includes('ball')) owned.push('ball');
   let level = LEVELS[store.get('level', 'medium')] ? store.get('level', 'medium') : 'medium', L = LEVELS[level];
@@ -74,11 +76,14 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
     const has = k => pick === k || (gear.includes(k) && !(pick && SLOT[k] && SLOT[k] === SLOT[pick])), coat = pick && PAINTS.some(p => p[0] === pick) ? pick : paint;
     const r = M.rides[ride], big = has('wheels') ? 1.3 : 1, up = r.r * (big - 1) * 1.6; body.clear(); wheels = []; jets = [];
     const add = (k, x, y, z, m = M.hero) => { const o = M.mesh(k, m); o.position.set(x, y + up, z); body.add(o); return o; };
-    add(['lifted', 'wedge', 'taxi'][ride] + (coat === 'stock' ? '' : '-' + coat), 0, 0, 0);
-    if (has('horns')) add('horns', 0, ...r.horn);
-    if (has('booster')) for (const x of [-.62, .62]) { add('booster', x, r.boost, 2.55).scale.setScalar(.95); const f = add('flame', x, r.boost, 3.15, M.glow); jets.push(f); }
+    add(r.key + (coat === 'stock' ? '' : '-' + coat), 0, 0, 0);
+    if (has('horns')) add('horns', 0, ...r.horn).scale.setScalar(r.hornS || 1);
+    if (has('booster')) for (const s of [-1, 1]) { const x = s * (r.boostX || .62), z = r.boostZ || 2.55; add('booster', x, r.boost, z).scale.setScalar(r.boostX ? .75 : .95); const f = add('flame', x, r.boost, z + (r.boostX ? .48 : .6), M.glow); jets.push(f); }
+    else for (const p of r.pipes || []) { const f = add('flame', ...p, M.glow); f.rotation.x = -.18; f.big = .8; jets.push(f); }
     hHead.geometry = M.geo(has('ballHead') ? 'ballHead' : 'hagenHead'); capeM.visible = has('cape'); for (const k in dogWear) dogWear[k].visible = has(k); gunM.geometry = M.geo('gun_' + (WEAPONS[pick] ? pick : weapon));
-    for (const x of [-1, 1]) for (const z of [-1, 1]) { const w = M.mesh(['wheel62', 'wheel5', 'wheel44'][ride], M.hero); w.scale.setScalar(big); w.position.set(x * r.wx * (big > 1 ? 1.12 : 1), r.r * big, z * r.wz); body.add(w); wheels.push(w); }
+    const ax = r.ax || [-1, 1].flatMap(x => [-1, 1].map(z => [r.wheel, x * r.wx * (big > 1 ? 1.12 : 1), z * r.wz, r.r]));
+    for (const [k, x, z, rad] of ax) { const w = M.mesh(k, M.hero); w.scale.setScalar(big); w.position.set(x, rad * big, z); body.add(w); wheels.push(w); }
+    blob.scale.set(r.slim || 1, 1, r.slim ? .85 : 1); lean = r.lean || 0;
     hagen.position.set(0, r.hat + up, r.hz); dog.position.set(...r.dog); dogY = r.dog[1] + up; body.add(hagen, dog);
     $('carname').textContent = r.name; store.set('ride', ride);
   }
@@ -217,6 +222,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
       const m = M.mesh(k, w.glow ? M.glow : M.world), dx = w.shots.length > 1 ? (i - 1) * RULES.lane : 0; m.position.set(G.x + dx * .15 + (gun ? (Math.random() - .5) * .5 : 0), G.y + 2.6, -1.8); scene.add(m);
       balls.push({ m, w, tx: G.x + dx, hurt: w.hurt * (gun ? .4 : 1), seen: new Set() });
     });
+    (w.puffs || []).forEach((k, i) => { const m = M.mesh(k, M.glow); m.position.set(G.x + (Math.random() - .5) * .3, G.y + 2.6, -1.8 - i * .9); m.rotation.z = Math.random() * 6; scene.add(m); balls.push({ m, w, fx: 1, tx: G.x + (Math.random() - .5) * 1.5, s: .7 + Math.random() * .45 }); });
     Sound.play(w.snd); hBody.position.z = .16;
   }
   /* 1 and done: potholes and big things end the run, once Uncle Mel has used up his saves. */
@@ -303,7 +309,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
     if (G.mode === 'run') G.score += speed * dt * .5 * L.score;
     G.face = Math.max(0, G.face - dt);
     hero.position.set(G.x, G.y, 0); blob.position.set(G.x, .03, 0); blob.visible = G.y > -.05;
-    tilt.rotation.set(G.mode === 'dead' ? (G.cause === 'hole' ? -.22 : -.12) : G.air ? (G.flip || clamp(G.vy * .025, -.25, .3)) : Math.sin(G.clock * 23) * .008, clamp((px - G.x) / dt * .02, -.35, .35), G.fall || (G.mode === 'dead' && G.cause === 'edge') ? (G.x < 0 ? 1 : -1) * Math.min(1.1, -G.y * .25) : clamp((px - G.x) / dt * -.012, -.2, .2));
+    tilt.rotation.set(G.mode === 'dead' ? (G.cause === 'hole' ? -.22 : -.12) : G.air ? (G.flip || clamp(G.vy * .025, -.25, .3)) : Math.sin(G.clock * 23) * .008, clamp((px - G.x) / dt * .02, -.35, .35), G.fall || (G.mode === 'dead' && G.cause === 'edge') ? (G.x < 0 ? 1 : -1) * Math.min(1.1, -G.y * .25) : lean ? clamp((G.x - px) / dt * -lean, -.5, .5) : clamp((px - G.x) / dt * -.012, -.2, .2));
     wheels.forEach(w => w.rotation.x -= speed * dt * 1.4);
 
     /* footballs */
@@ -314,8 +320,9 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
       const p = b.m.position, w = b.w; p.z -= w.v * dt; p.y += (1.7 - p.y) * dt * 3; p.x += (b.tx - p.x) * Math.min(1, dt * 7); if (w.flat) b.m.rotation.y += dt * w.flat; else b.m.rotation.z += dt * w.spin;
       const reach = Math.max(1.6, w.v * dt * .6 + .8);
       if (p.z < -w.range) b.dead = true;
+      if (w.grow) { const k = clamp(-p.z / w.range, 0, 1); b.m.scale.setScalar(Math.max(.05, (b.s || 1) * (.55 + k * w.grow) * Math.min(1, (1 - k) * 3.5))); if (b.fx) { p.y += k * dt * 7; continue; } }
       if (G.boss && !G.boss.down && p.z < crab.position.z + 3 && Math.abs(p.x - crab.position.x) < 2.6) { b.dead = true; hurt(b.hurt); }
-      for (const e of ents) if (!e.dead && !e.got && (e.kind === 'bot' || e.kind === 'lion' || e.kind === 'goal') && Math.abs(e.z - p.z) < reach && Math.abs(e.x - p.x) < 1.15) {
+      for (const e of ents) if (!e.dead && !e.got && (e.kind === 'bot' || e.kind === 'lion' || e.kind === 'goal') && Math.abs(e.z - p.z) < reach && Math.abs(e.x - p.x) < 1.15 + (w.wide || 0)) {
         if (e.kind === 'bot') {
           b.dead = !w.pierce; popBot(e); burst(e.x, 1.6, e.z, 8, w.bits, 8);
           if (w.splash) for (const o of ents) if (o.kind === 'bot' && !o.dead && Math.abs(o.x - e.x) < w.splash && Math.abs(o.z - e.z) < 5) popBot(o);
@@ -323,6 +330,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
         else { e.got = 1; G.hit++; G.combo++; b.dead = e.kind === 'lion'; points(100, e.kind === 'lion' ? 'Great catch!' : "It's good!"); Sound.play('flip'); burst(e.x, 3, e.z, 14); }
         break;
       }
+      if (w.toast) for (const e of ents) if (e.kind === 'broc' && !e.big && !e.dead && Math.abs(e.z - p.z) < reach + .8 && Math.abs(e.x - p.x) < 1.5) { kill(e); points(50, 'Toasted!'); burst(e.x, e.y, e.z, 12, ['#3f9b3a', '#ff9a1f', '#ffd23c'], 7); Sound.play('toast'); }
       if (w.smash) for (const e of ents) if (e.kind === 'block' && !e.tall && !e.dead && Math.abs(e.z - p.z) < reach && Math.abs(e.x - p.x) < 1.15) clearIt(e);
     }
 
@@ -446,7 +454,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
     const gh = G.ghost > 0, blink = G.safe > 0 && (G.clock * 12 | 0) % 2; M.hero.transparent = gh; M.hero.opacity = gh ? (G.ghost < 1 && blinkOn() ? .8 : .38) : 1; M.hero.emissive.set(gh ? '#1f6fff' : blink ? '#7a2a2a' : '#000000');
     for (let i = 0; i < N; i++) { const b = bits[i]; if (b.life <= 0 && !b.on) continue; b.life -= dt; b.on = b.life > 0; b.vy -= 16 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; dm.position.set(b.x, b.y, b.z); dm.rotation.set(b.r, b.r += dt * 6, 0); dm.scale.setScalar(b.on ? b.s : 0); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix); }
     conf.instanceMatrix.needsUpdate = true;
-    dog.rotation.y = Math.sin(G.clock * 1.3) > .75 ? 2.2 : 0; for (const f of jets) f.scale.set(1.1, 1.1, .5 + Math.random() * .5 + (G.dash > 0 ? 1.4 : 0)); capeM.rotation.x = G.mode === 'home' ? -.1 : -.3 + Math.sin(G.clock * 14) * .1; dog.position.y = dogY + Math.abs(Math.sin(G.clock * 7)) * (G.fetch > 0 ? .3 : .05);
+    dog.rotation.y = Math.sin(G.clock * 1.3) > .75 ? 2.2 : 0; for (const f of jets) { const k = f.big || 1.1; f.scale.set(k, k, .5 + Math.random() * .5 + (G.dash > 0 ? 1.4 : 0)); } capeM.rotation.x = G.mode === 'home' ? -.1 : -.3 + Math.sin(G.clock * 14) * .1; dog.position.y = dogY + Math.abs(Math.sin(G.clock * 7)) * (G.fetch > 0 ? .3 : .05);
     if (G.mode === 'home') {
       hero.position.set(0, 0, 0); blob.position.set(0, .03, 0); blob.visible = true; tilt.rotation.set(0, 0, 0); hero.rotation.y = inGarage ? G.clock * .9 + 2.2 : 2.55 + Math.sin(G.clock * .5) * .55; hHead.rotation.set(0, Math.sin(G.clock * .9) * .25, 0); hagen.rotation.y = 0;
       const tallS = cam.aspect < 1; cam.position.set(0, tallS ? 3.9 : 3.4, tallS ? (innerHeight < 740 ? 9.2 : 7.7) + (inGarage ? 1.4 : 0) : 9); cam.lookAt(0, (tallS ? 1.25 : 1.4) - (inGarage ? (tallS ? 2.75 : 2.6) : 0), 0);
@@ -475,7 +483,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   document.querySelectorAll('.cities button').forEach(b => { b.onclick = () => pickCity(b.dataset.c); });
   function play() { Sound.start(); reset(); $('home').hidden = $('end').hidden = true; $('hud').hidden = false; Sound.music('run'); }
   function pause(p) { if (p && !(G.mode === 'run' || G.mode === 'party')) return; paused = p; $('paused').hidden = !p; p ? Sound.pause() : Sound.resume(); }
-  const swap = d => { ride = (ride + d + 3) % 3; buildRide(); };
+  const swap = d => { ride = (ride + d + M.rides.length) % M.rides.length; buildRide(); };
   $('prev').onclick = () => swap(-1); $('next').onclick = () => swap(1); $('play').onclick = $('again').onclick = play; $('tohome').onclick = home;
   $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('quit').onclick = () => { bank(); pause(false); Sound.stop(); home(); };
   $('sound').onclick = () => { $('sound').textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); };
@@ -533,7 +541,7 @@ const SLOT = { doghat: 'doghead', dogcrown: 'doghead' };
   const isPaint = k => PAINTS.some(p => p[0] === k), swaps = k => isPaint(k) || !!WEAPONS[k], wearing = k => isPaint(k) ? paint === k : WEAPONS[k] ? weapon === k : gear.includes(k), priceOf = k => WEAPONS[k]?.cost ?? PAINTS.concat(GEAR).find(p => p[0] === k)[2];
   function stock() {
     const tile = (k, n, c, pic) => `<button data-k="${k}" class="${wearing(k) ? 'on' : ''}" aria-pressed="${pick === k}">${pic}<span>${n}</span><em>${wearing(k) ? 'On' : owned.includes(k) ? 'Yours' : STAR + c}</em></button>`;
-    const stockCol = ['#1c62d6', '#aeb7c4', '#f5b81e'][ride];
+    const stockCol = M.rides[ride].stock;
     $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join('');
     $('items').innerHTML = tab === 'paint' ? PAINTS.map(([k, n, c]) => tile(k, n, c, `<i style="background:${k === 'stock' ? stockCol : M.paints[k][0]}"></i>`)).join('')
       : tab === 'gun' ? Object.entries(WEAPONS).map(([k, w]) => tile(k, w.name, w.cost, `<img src="${pics['gun_' + k]}" alt="">`)).join('')

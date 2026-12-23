@@ -119,10 +119,28 @@ const Models = (() => {
     B('#ffffff', 0, .92, -2.12, 1.8, .07, .06), B('#ff3b30', 0, .92, 2.12, 1.8, .08, .06),
     B('#23272f', -1.0, .8, 0, .03, .14, 3), B('#23272f', 1.0, .8, 0, .03, .14, 3), B(b, 0, 1.12, 1.6, 1.7, .16, .8), B('#4fd2ff', 0, .36, 0, 1.7, .05, 3.2)
   ];
+  /* Hagen's dirt bike: same shape as Uncle Mel's, drawn 1.4 times bigger so it matches the trucks. The wheels are separate so they spin. */
+  const K = 1.4;
+  const dirtbike = (b = '#ff7a1a', d = '#1c62d6') => {
+    const k = '#14161c', g = '#d5dbe5', w = '#ffffff', p = [
+      B('#2a2e38', 0, .5, -.05, .44, .5, .9), B(g, -.25, .55, -.05, .08, .36, .6), B(g, .25, .55, -.05, .08, .36, .6),
+      B(b, 0, .98, -.22, .5, .38, 1.1, { tz: .72, tx: .8 }), B(d, -.25, 1.02, -.3, .05, .2, .8, { rx: .2 }), B(d, .25, 1.02, -.3, .05, .2, .8, { rx: .2 }), B(w, -.265, 1.05, -.12, .05, .1, .5, { rx: .2 }), B(w, .265, 1.05, -.12, .05, .1, .5, { rx: .2 }),
+      B(k, 0, 1.18, .45, .4, .13, 1.0), B(b, 0, 1.16, 1.16, .46, .1, .85, { rx: -.2 }), B(b, 0, 1.12, -1.24, .4, .1, .85, { rx: .2 }), B(k, 0, 1.24, 1.02, .62, .08, .84), B('#ff3b30', 0, 1.14, 1.6, .3, .13, .05),
+      B(g, -.2, .5, -.98, .1, 1.0, .1, { rx: .3 }), B(g, .2, .5, -.98, .1, 1.0, .1, { rx: .3 }), B(k, 0, 1.42, -.78, 1.3, .1, .1), B(b, -.62, 1.4, -.78, .2, .14, .14), B(b, .62, 1.4, -.78, .2, .14, .14),
+      B(b, 0, 1.06, -1.06, .54, .48, .12, { tx: .8 }), B('#fff7cf', 0, 1.14, -1.13, .34, .24, .06),
+      B(g, -.22, .4, .62, .08, .12, .9), B(g, .22, .4, .62, .08, .12, .9)];
+    for (const x of [-.4, .4]) p.push(C(g, x, .74, .7, .11, .1, 1.2, 8, { rx: HP - .18 }), C(w, x, .86, 1.32, .17, .15, .34, 8, { rx: HP - .18 }), C(k, x, .89, 1.5, .11, .11, .02, 8, { rx: HP - .18 }));
+    // Hagen's legs: standing on the pegs
+    for (const x of [-.32, .32]) p.push(B('#35558c', x, .98, .12, .24, .52, .32, { rx: -.12 }), B('#35558c', x, .62, .02, .22, .44, .28, { rx: .16 }), B(k, x, .46, -.08, .25, .2, .44), B(w, x, .44, -.08, .27, .06, .46));
+    p.forEach(q => q[0].scale(K, K, K)); return p;
+  };
+  const mxwheel = (r, w) => { r *= K; w *= K; const p = [C('#17191f', 0, 0, 0, r, r, w, 16, { rz: HP }), C('#d5dbe5', 0, 0, 0, r * .64, r * .64, w + .04, 14, { rz: HP }), C('#17191f', 0, 0, 0, r * .52, r * .52, w + .08, 14, { rz: HP }), C('#d5dbe5', 0, 0, 0, r * .18, r * .18, w + .16, 8, { rz: HP })]; for (let i = 0; i < 12; i++) { const a = i * .5236; p.push(B('#17191f', 0, Math.cos(a) * r - .07, Math.sin(a) * r, w + .08, .14, .18, { rx: a })); } for (let i = 0; i < 3; i++) p.push(B('#d5dbe5', 0, -r * .55, 0, w + .12, r * 1.1, .07, { rx: 0 })), p[p.length - 1][0].rotateX(i * 1.047); return p; };
+  /* ax = the wheels as [model, x, z, radius]; lean = tips into turns; pipes = always-on exhaust fire */
   const rides = [
-    { name: 'Blue Thunder', body: lifted, r: .62, wx: 1.02, wz: 1.45, hat: 1.95, hz: -.05, dog: [0, 1.46, 1.55], horn: [1.86, -2.2], boost: 1.0 },
-    { name: 'Silver Streak', body: wedge, r: .5, wx: .98, wz: 1.42, hat: 1.65, hz: .1, dog: [0, 1.46, 1.65], horn: [1.36, -2.15], boost: .95 },
-    { name: 'Robo Taxi', body: taxi, r: .44, wx: .94, wz: 1.3, hat: 1.5, hz: -.05, dog: [0, 1.26, 1.62], horn: [1.26, -1.95], boost: .8 }
+    { name: 'Blue Thunder', key: 'lifted', stock: '#1c62d6', wheel: 'wheel62', r: .62, wx: 1.02, wz: 1.45, hat: 1.95, hz: -.05, dog: [0, 1.46, 1.55], horn: [1.86, -2.2], boost: 1.0 },
+    { name: 'Silver Streak', key: 'wedge', stock: '#aeb7c4', wheel: 'wheel5', r: .5, wx: .98, wz: 1.42, hat: 1.65, hz: .1, dog: [0, 1.46, 1.65], horn: [1.36, -2.15], boost: .95 },
+    { name: 'Robo Taxi', key: 'taxi', stock: '#f5b81e', wheel: 'wheel44', r: .44, wx: .94, wz: 1.3, hat: 1.5, hz: -.05, dog: [0, 1.26, 1.62], horn: [1.26, -1.95], boost: .8 },
+    { name: 'Mud Rocket', key: 'dirtbike', stock: '#ff7a1a', wheel: 'mxfront', r: .73, ax: [['mxfront', 0, -1.57, .73], ['mxrear', 0, 1.4, .81]], hat: 2.0, hz: .12, dog: [0, 1.85, 1.4], horn: [2.05, -1.3], hornS: .72, boost: 1.45, boostX: .58, boostZ: 1.7, lean: .045, slim: .5, pipes: [[-.56, 1.25, 2.1], [.56, 1.25, 2.1]] }
   ];
   /* ---------- garage: paint and gear ---------- */
   const paints = { lava: ['#e6321f', '#a81d10'], slime: ['#4fce2e', '#2f9417'], pink: ['#ff5fa8', '#cf3579'], night: ['#2b2f3a', '#14161c'], purple: ['#8a45e6', '#5c22ad'], gold: ['#ffc21f', '#c98508'] };
@@ -268,7 +286,7 @@ const Models = (() => {
 
   const P = ['#f2a7b8', '#8fd0c8', '#f6cf6b', '#a9b8ec', '#f39a6f', '#b8dc93'], W = ['#ffffff', '#fdf2dc', '#7b4a86', '#ffffff', '#fdf2dc', '#2f6b7d'];
   const defs = {
-    hagenHead, ballHead, shades, cape, horns, booster, melHead, hagenBody, dog, bike, lifted, wedge, taxi, wheel62: () => wheel(.62), wheel5: () => wheel(.5), wheel44: () => wheel(.44),
+    hagenHead, ballHead, shades, cape, horns, booster, melHead, hagenBody, dog, bike, lifted, wedge, taxi, dirtbike, mxfront: () => mxwheel(.52, .24), mxrear: () => mxwheel(.58, .36), wheel62: () => wheel(.62), wheel5: () => wheel(.5), wheel44: () => wheel(.44),
     bot: () => bot('#9b5de5', '#6a34b8'), bot2: () => bot('#27b3a2', '#157a70'), botHappy: () => [...bot('#9b5de5', '#6a34b8', 1).slice(1), ...balloon], bot2Happy: () => [...bot('#27b3a2', '#157a70', 1).slice(1), ...balloon],
     ball: () => ball(1), gold: () => [...ball(2.2), ...[0, 1, 2, 3].map(i => B('#ffd23c', Math.cos(i * HP) * 1.15, Math.sin(i * HP) * 1.15 - .1, 0, .2, .2, .2, { rz: .78 }))],
     coin, fireball: () => [...ball(1.15), ...flame().map(q => { q[0].scale(1.5, 1.5, 1.4); q[0].translate(0, 0, .3); return q; })], broc, card, ramp, hole, barricade, barrels, crates: () => [shade(2.2, 1.2), ...crate(-.55, 0, 0, 1), ...crate(.55, 0, .05, 1)], cablecar, foodtruck: truckT, boatT, sealion, goal, crab, flame, clawL: () => claw(-1), clawR: () => claw(1),
@@ -281,7 +299,7 @@ const Models = (() => {
   P.forEach((c, i) => { defs['house' + i] = () => house(c, W[i], 7 + (i * 5 % 4)); });
   [['#e8694a', '#19a59b', 9, 1], ['#f6c343', '#e33d2b', 7.5, 0], ['#3fa7b5', '#ffd23c', 10, 1], ['#e88bb0', '#2458c5', 8, 0]].forEach((a, i) => { defs['shop' + i] = () => shop(...a); });
 
-  for (const [k, c] of Object.entries(paints)) Object.assign(defs, { ['lifted-' + k]: () => lifted(...c), ['wedge-' + k]: () => wedge(...c), ['taxi-' + k]: () => taxi(...c) });
+  for (const [k, c] of Object.entries(paints)) Object.assign(defs, { ['lifted-' + k]: () => lifted(...c), ['wedge-' + k]: () => wedge(...c), ['taxi-' + k]: () => taxi(...c), ['dirtbike-' + k]: () => dirtbike(...c) });
 
   const extend = f => Object.assign(defs, f({ B, C, S, HP, shade, rims, street, shop, dog, flame }));
   const cache = {};
